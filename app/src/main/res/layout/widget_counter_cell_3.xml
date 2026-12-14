@@ -20,7 +20,7 @@
         style="@style/WidgetLabel"
         android:layout_width="match_parent"
         android:gravity="center"
-        android:maxLines="2"
+        android:maxLines="1"
         android:ellipsize="end"
         android:text="Compteur" />
 </LinearLayout>

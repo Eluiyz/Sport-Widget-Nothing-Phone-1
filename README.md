@@ -42,7 +42,7 @@ Sur Linux ou macOS, lance `./gradlew assembleDebug`. L'APK est généré dans `a
 
 Le premier placement ouvre automatiquement l'écran de configuration.
 
-Pour redimensionner le widget, maintiens-le appuyé sur l'écran d'accueil puis fais glisser ses poignées. Les trois compteurs par défaut s'affichent sur une seule ligne ; si tu ajoutes d'autres compteurs, ils s'organisent sur les rangées suivantes. Leur taille de texte s'ajuste à l'espace disponible.
+Le widget vise un format de 4 × 2 cases, extensible à 5 × 2 selon la grille du lanceur. Pour le redimensionner, maintiens-le appuyé sur l'écran d'accueil puis fais glisser ses poignées. Les trois premiers compteurs s'affichent sur la première rangée et les deux suivants sur la seconde. La taille du texte s'ajuste à l'espace disponible.
 
 ## Paramétrer les compteurs
 
@@ -51,7 +51,7 @@ Dans l'application ou en appuyant sur le widget :
 - choisis la **Date de départ** ;
 - modifie le **nom affiché**, la valeur initiale et l'ajout quotidien de chaque compteur ;
 - active **Afficher une unité** et saisis par exemple `s`, `min` ou `km` si nécessaire ;
-- appuie sur **+ Ajouter un compteur** pour créer d'autres objectifs (jusqu'à 8) ou sur **Supprimer** pour en retirer ;
+- appuie sur **+ Ajouter un compteur** pour créer d'autres objectifs (jusqu'à 5) ou sur **Supprimer** pour en retirer ;
 - appuie sur **Enregistrer mes compteurs**.
 
 La formule utilisée est :
@@ -60,4 +60,4 @@ La formule utilisée est :
 valeur du jour = valeur au jour 1 + (nombre de jours écoulés depuis le départ × incrément quotidien)
 ```
 
-Avant le jour de départ, le widget conserve la valeur initiale. Chaque widget peut avoir sa propre configuration. Les valeurs et incréments sont des entiers égaux ou supérieurs à zéro. Les compteurs s'affichent en deux colonnes ; agrandis le widget si tu en ajoutes plusieurs.
+Avant le jour de départ, le widget conserve la valeur initiale. Chaque widget peut avoir sa propre configuration. Les valeurs et incréments sont des entiers égaux ou supérieurs à zéro.

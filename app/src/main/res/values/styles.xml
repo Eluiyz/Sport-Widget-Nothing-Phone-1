@@ -25,6 +25,8 @@
         <item name="android:textSize">28sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">#FFFFFF</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
     </style>
 
     <style name="WidgetValueRow">
@@ -40,7 +42,9 @@
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">#CCFFFFFF</item>
         <item name="android:layout_marginStart">2dp</item>
-        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
     </style>
 
     <style name="WidgetLabel">
@@ -48,5 +52,6 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textSize">11sp</item>
         <item name="android:textColor">#CCFFFFFF</item>
+        <item name="android:includeFontPadding">false</item>
     </style>
 </resources>

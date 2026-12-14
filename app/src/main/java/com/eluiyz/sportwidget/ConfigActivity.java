@@ -40,6 +40,8 @@ public class ConfigActivity extends Activity {
                 AppWidgetManager.INVALID_APPWIDGET_ID);
         if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
             setResult(RESULT_CANCELED);
+        } else {
+            SportWidgetProvider.updateAllWidgets(this);
         }
 
         startDate = SportWidgetProvider.loadLocalDate(this, appWidgetId);
@@ -53,6 +55,9 @@ public class ConfigActivity extends Activity {
             addCounterEditor(config);
         }
         refreshCounterCards();
+        if (counterEditors.size() > SportWidgetProvider.MAX_COUNTERS) {
+            showLegacyLimitMessage();
+        }
 
         dateButton.setOnClickListener(v -> new DatePickerDialog(
                 ConfigActivity.this,
@@ -67,7 +72,8 @@ public class ConfigActivity extends Activity {
 
         findViewById(R.id.button_add_counter).setOnClickListener(v -> {
             if (counterEditors.size() >= SportWidgetProvider.MAX_COUNTERS) {
-                Toast.makeText(this, R.string.counter_limit, Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(R.string.counter_limit, SportWidgetProvider.MAX_COUNTERS),
+                        Toast.LENGTH_SHORT).show();
                 return;
             }
             CounterEditor editor = addCounterEditor(new SportWidgetProvider.CounterConfig(
@@ -112,6 +118,11 @@ public class ConfigActivity extends Activity {
     }
 
     private void saveConfiguration() {
+        if (counterEditors.size() > SportWidgetProvider.MAX_COUNTERS) {
+            showLegacyLimitMessage();
+            return;
+        }
+
         List<SportWidgetProvider.CounterConfig> configs = new ArrayList<>();
         for (CounterEditor editor : counterEditors) {
             String label = editor.label.getText().toString().trim();
@@ -156,6 +167,11 @@ public class ConfigActivity extends Activity {
         result.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
         setResult(RESULT_OK, result);
         finish();
+    }
+
+    private void showLegacyLimitMessage() {
+        Toast.makeText(this, getString(R.string.legacy_counter_limit, SportWidgetProvider.MAX_COUNTERS),
+                Toast.LENGTH_LONG).show();
     }
 
     private Integer parseNonNegative(EditText field, int errorMessage) {

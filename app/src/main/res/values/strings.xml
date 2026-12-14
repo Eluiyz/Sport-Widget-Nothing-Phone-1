@@ -16,7 +16,8 @@
     <string name="remove_counter">Supprimer</string>
     <string name="add_counter">+ Ajouter un compteur</string>
     <string name="save">Enregistrer mes compteurs</string>
-    <string name="counter_limit">Tu peux ajouter jusqu’à 8 compteurs.</string>
+    <string name="counter_limit">Tu peux ajouter jusqu’à %1$d compteurs.</string>
+    <string name="legacy_counter_limit">Retire des compteurs pour en garder %1$d avant d’enregistrer.</string>
     <string name="minimum_one_counter">Il faut garder au moins un compteur.</string>
     <string name="counter_name_required">Donne un nom à ce compteur.</string>
     <string name="counter_initial_required">Entre une valeur entière égale ou supérieure à 0.</string>

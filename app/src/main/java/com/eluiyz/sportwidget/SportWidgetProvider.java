@@ -25,8 +25,10 @@ public class SportWidgetProvider extends AppWidgetProvider {
     public static final String KEY_PLANK_INCREMENT = "plank_increment";
     public static final String KEY_SIDE_INITIAL = "side_initial";
     public static final String KEY_SIDE_INCREMENT = "side_increment";
-    public static final int MAX_COUNTERS = 8;
+    public static final int MAX_COUNTERS = 5;
 
+    private static final int LEGACY_MAX_COUNTERS = 8;
+    private static final int COUNTERS_PER_ROW = 3;
     private static final String DEFAULT_PREFIX = "default_";
     private static final String COUNTER_COUNT = "counter_count";
     private static final String COUNTER_PREFIX = "counter_";
@@ -35,30 +37,22 @@ public class SportWidgetProvider extends AppWidgetProvider {
     private static final int[] COUNTER_CONTAINER_IDS = {
             R.id.widget_counter_1, R.id.widget_counter_2,
             R.id.widget_counter_3, R.id.widget_counter_4,
-            R.id.widget_counter_5, R.id.widget_counter_6,
-            R.id.widget_counter_7, R.id.widget_counter_8
+            R.id.widget_counter_5
     };
     private static final int[] COUNTER_VALUE_IDS = {
             R.id.counter_value_1, R.id.counter_value_2,
             R.id.counter_value_3, R.id.counter_value_4,
-            R.id.counter_value_5, R.id.counter_value_6,
-            R.id.counter_value_7, R.id.counter_value_8
+            R.id.counter_value_5
     };
     private static final int[] COUNTER_LABEL_IDS = {
             R.id.counter_label_1, R.id.counter_label_2,
             R.id.counter_label_3, R.id.counter_label_4,
-            R.id.counter_label_5, R.id.counter_label_6,
-            R.id.counter_label_7, R.id.counter_label_8
+            R.id.counter_label_5
     };
     private static final int[] COUNTER_UNIT_IDS = {
             R.id.counter_unit_1, R.id.counter_unit_2,
             R.id.counter_unit_3, R.id.counter_unit_4,
-            R.id.counter_unit_5, R.id.counter_unit_6,
-            R.id.counter_unit_7, R.id.counter_unit_8
-    };
-    private static final int[] COUNTER_ROW_IDS = {
-            R.id.widget_row_1, R.id.widget_row_2,
-            R.id.widget_row_3
+            R.id.counter_unit_5
     };
 
     public static class CounterConfig {
@@ -133,35 +127,32 @@ public class SportWidgetProvider extends AppWidgetProvider {
         LocalDate today = LocalDate.now();
         long elapsedDays = Math.max(0, ChronoUnit.DAYS.between(startDate, today));
         List<CounterConfig> counters = loadCounters(context, appWidgetId);
+        int visibleCounters = Math.min(counters.size(), MAX_COUNTERS);
+        boolean hasSecondRow = visibleCounters > COUNTERS_PER_ROW;
         android.os.Bundle options = AppWidgetManager.getInstance(context)
                 .getAppWidgetOptions(appWidgetId);
         int widgetWidth = options.getInt(
                 AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250);
         int widgetHeight = options.getInt(
-                AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 170);
-        int visibleRows = Math.max(1, (counters.size() + 2) / 3);
-        float rowHeight = Math.max(20f, (widgetHeight - 40f) / visibleRows);
-        float valueSize = Math.max(12f, Math.min(28f, rowHeight * 0.52f));
+                AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 104);
+        float rowHeight = (widgetHeight - 28f) / (hasSecondRow ? 2 : 1);
+        float cellWidth = (widgetWidth - 20f) / Math.min(visibleCounters, COUNTERS_PER_ROW) - 4f;
+        float valueSize = Math.max(12f, Math.min(28f, Math.min(rowHeight * 0.52f, cellWidth * 0.35f)));
         float labelSize = Math.max(9f, Math.min(12f, rowHeight * 0.27f));
-        float cellWidth = Math.max(1f, widgetWidth / 3f - 10f);
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_sport);
         views.setTextViewText(R.id.widget_date, today.format(DATE_FORMAT));
+        views.setViewVisibility(R.id.widget_row_2,
+                hasSecondRow ? android.view.View.VISIBLE : android.view.View.GONE);
         for (int i = 0; i < MAX_COUNTERS; i++) {
-            int visibility = i < counters.size()
+            int visibility = i < visibleCounters
                     ? android.view.View.VISIBLE : android.view.View.GONE;
             views.setViewVisibility(COUNTER_CONTAINER_IDS[i], visibility);
-            if (i < counters.size()) {
+            if (i < visibleCounters) {
                 setCounterView(
                         views, i, counters.get(i), elapsedDays,
                         valueSize, labelSize, cellWidth);
             }
-        }
-        for (int i = 0; i < COUNTER_ROW_IDS.length; i++) {
-            views.setViewVisibility(
-                    COUNTER_ROW_IDS[i],
-                    i * 3 < counters.size()
-                            ? android.view.View.VISIBLE : android.view.View.GONE);
         }
 
         Intent configIntent = new Intent(context, ConfigActivity.class);
@@ -211,7 +202,8 @@ public class SportWidgetProvider extends AppWidgetProvider {
         String countKey = prefix + COUNTER_COUNT;
 
         if (prefs.contains(countKey)) {
-            int count = Math.max(1, Math.min(MAX_COUNTERS, prefs.getInt(countKey, 3)));
+            // Older configurations remain editable so users can choose which five to keep.
+            int count = Math.max(1, Math.min(LEGACY_MAX_COUNTERS, prefs.getInt(countKey, 3)));
             List<CounterConfig> counters = new ArrayList<>();
             for (int i = 0; i < count; i++) {
                 String key = prefix + COUNTER_PREFIX + i + "_";
@@ -276,7 +268,7 @@ public class SportWidgetProvider extends AppWidgetProvider {
                     .putString(key + "unit", counter.unit)
                     .putBoolean(key + "show_unit", counter.showUnit);
         }
-        for (int i = counters.size(); i < MAX_COUNTERS; i++) {
+        for (int i = counters.size(); i < LEGACY_MAX_COUNTERS; i++) {
             String key = prefix + COUNTER_PREFIX + i + "_";
             editor.remove(key + "label")
                     .remove(key + "initial")
