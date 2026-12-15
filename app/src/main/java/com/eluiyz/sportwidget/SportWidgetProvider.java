@@ -9,6 +9,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
+import android.os.Bundle;
+import android.util.SizeF;
+import android.util.TypedValue;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import java.time.LocalDate;
@@ -16,7 +20,9 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 
 public class SportWidgetProvider extends AppWidgetProvider {
@@ -31,7 +37,6 @@ public class SportWidgetProvider extends AppWidgetProvider {
     public static final int MAX_COUNTERS = 5;
 
     private static final int LEGACY_MAX_COUNTERS = 8;
-    private static final int COUNTERS_PER_ROW = 3;
     private static final String DEFAULT_PREFIX = "default_";
     private static final String COUNTER_COUNT = "counter_count";
     private static final String COUNTER_PREFIX = "counter_";
@@ -39,27 +44,6 @@ public class SportWidgetProvider extends AppWidgetProvider {
             "com.eluiyz.sportwidget.action.MIDNIGHT_REFRESH";
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.FRANCE);
-    private static final int[] COUNTER_CONTAINER_IDS = {
-            R.id.widget_counter_1, R.id.widget_counter_2,
-            R.id.widget_counter_3, R.id.widget_counter_4,
-            R.id.widget_counter_5
-    };
-    private static final int[] COUNTER_VALUE_IDS = {
-            R.id.counter_value_1, R.id.counter_value_2,
-            R.id.counter_value_3, R.id.counter_value_4,
-            R.id.counter_value_5
-    };
-    private static final int[] COUNTER_LABEL_IDS = {
-            R.id.counter_label_1, R.id.counter_label_2,
-            R.id.counter_label_3, R.id.counter_label_4,
-            R.id.counter_label_5
-    };
-    private static final int[] COUNTER_UNIT_IDS = {
-            R.id.counter_unit_1, R.id.counter_unit_2,
-            R.id.counter_unit_3, R.id.counter_unit_4,
-            R.id.counter_unit_5
-    };
-
     public static class CounterConfig {
         public String label;
         public int initialValue;
@@ -179,53 +163,6 @@ public class SportWidgetProvider extends AppWidgetProvider {
         LocalDate today = LocalDate.now();
         long elapsedDays = Math.max(0, ChronoUnit.DAYS.between(startDate, today));
         List<CounterConfig> counters = loadCounters(context, appWidgetId);
-        int visibleCounters = Math.min(counters.size(), MAX_COUNTERS);
-        boolean hasSecondRow = visibleCounters > COUNTERS_PER_ROW;
-        android.os.Bundle options = AppWidgetManager.getInstance(context)
-                .getAppWidgetOptions(appWidgetId);
-        int widgetWidth = options.getInt(
-                AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250);
-        int widgetHeight = options.getInt(
-                AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 104);
-        int horizontalPadding = widgetWidth < 120 ? 4 : 10;
-        int verticalPadding = widgetHeight < 100 ? 2 : 6;
-        boolean showDate = widgetWidth >= 72 && widgetHeight >= 72;
-        float dateSize = widgetWidth < 120 || widgetHeight < 100 ? 8f : 11f;
-        float contentHeight = widgetHeight - verticalPadding * 2
-                - (showDate ? dateSize + 4f : 0f);
-        float rowHeight = contentHeight / (hasSecondRow ? 2 : 1);
-        float cellWidth = (widgetWidth - horizontalPadding * 2)
-                / Math.min(visibleCounters, COUNTERS_PER_ROW) - 4f;
-        float valueSize = Math.max(8f,
-                Math.min(28f, Math.min(rowHeight * 0.52f, cellWidth * 0.35f)));
-        float labelSize = Math.max(6f, Math.min(12f, rowHeight * 0.27f));
-
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_sport);
-        views.setViewPadding(
-                R.id.widget_root,
-                horizontalPadding,
-                verticalPadding,
-                horizontalPadding,
-                verticalPadding);
-        views.setTextViewTextSize(
-                R.id.widget_date, android.util.TypedValue.COMPLEX_UNIT_SP, dateSize);
-        views.setViewVisibility(
-                R.id.widget_date, showDate ? android.view.View.VISIBLE : android.view.View.GONE);
-        views.setTextViewText(R.id.widget_date,
-                context.getString(R.string.widget_since_date, startDate.format(DATE_FORMAT)));
-        views.setViewVisibility(R.id.widget_row_2,
-                hasSecondRow ? android.view.View.VISIBLE : android.view.View.GONE);
-        for (int i = 0; i < MAX_COUNTERS; i++) {
-            int visibility = i < visibleCounters
-                    ? android.view.View.VISIBLE : android.view.View.GONE;
-            views.setViewVisibility(COUNTER_CONTAINER_IDS[i], visibility);
-            if (i < visibleCounters) {
-                setCounterView(
-                        views, i, counters.get(i), elapsedDays,
-                        valueSize, labelSize, cellWidth);
-            }
-        }
-
         Intent configIntent = new Intent(context, ConfigActivity.class);
         configIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
         PendingIntent pendingIntent = PendingIntent.getActivity(
@@ -233,37 +170,91 @@ public class SportWidgetProvider extends AppWidgetProvider {
                 appWidgetId,
                 configIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        views.setOnClickPendingIntent(R.id.widget_root, pendingIntent);
+        AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        Bundle options = manager.getAppWidgetOptions(appWidgetId);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            List<SizeF> sizes = options.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES);
+            if (sizes != null && !sizes.isEmpty() && sizes.size() <= 16) {
+                Map<SizeF, RemoteViews> layouts = new LinkedHashMap<>();
+                for (SizeF size : sizes) {
+                    layouts.put(size, buildLayout(context, size.getWidth(), size.getHeight(),
+                            counters, elapsedDays, startDate, pendingIntent));
+                }
+                manager.updateAppWidget(appWidgetId, new RemoteViews(layouts));
+                return;
+            }
+        }
 
-        AppWidgetManager.getInstance(context).updateAppWidget(appWidgetId, views);
+        int minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 48);
+        int minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 48);
+        int maxWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, minWidth);
+        int maxHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, minHeight);
+        RemoteViews portrait = buildLayout(context, minWidth, maxHeight, counters, elapsedDays,
+                startDate, pendingIntent);
+        RemoteViews landscape = buildLayout(context, maxWidth, minHeight, counters, elapsedDays,
+                startDate, pendingIntent);
+        manager.updateAppWidget(appWidgetId, new RemoteViews(landscape, portrait));
     }
 
-    private static void setCounterView(
-            RemoteViews views,
-            int index,
-            CounterConfig counter,
-            long elapsedDays,
-            float valueSize,
-            float labelSize,
-            float cellWidth) {
-        long calculated = (long) counter.initialValue + elapsedDays * counter.dailyIncrement;
-        int value = (int) Math.max(0, Math.min(Integer.MAX_VALUE, calculated));
-        String valueText = String.valueOf(value);
-        float digitFitSize = cellWidth * 1.25f / valueText.length();
-        float counterValueSize = Math.max(7f, Math.min(valueSize, digitFitSize));
-        views.setTextViewText(COUNTER_VALUE_IDS[index], valueText);
-        views.setTextViewTextSize(
-                COUNTER_VALUE_IDS[index], android.util.TypedValue.COMPLEX_UNIT_SP, counterValueSize);
-        views.setTextViewText(COUNTER_LABEL_IDS[index], counter.label);
-        views.setTextViewTextSize(
-                COUNTER_LABEL_IDS[index], android.util.TypedValue.COMPLEX_UNIT_SP, labelSize);
-        views.setTextViewText(COUNTER_UNIT_IDS[index], counter.unit);
-        views.setTextViewTextSize(
-                COUNTER_UNIT_IDS[index], android.util.TypedValue.COMPLEX_UNIT_SP,
-                Math.max(6f, counterValueSize * 0.55f));
-        views.setViewVisibility(
-                COUNTER_UNIT_IDS[index], counter.showUnit && !counter.unit.isEmpty()
-                        ? android.view.View.VISIBLE : android.view.View.GONE);
+    private static RemoteViews buildLayout(Context context, float width, float height,
+            List<CounterConfig> counters, long elapsedDays, LocalDate startDate, PendingIntent click) {
+        String pkg = context.getPackageName();
+        RemoteViews views = new RemoteViews(pkg, R.layout.widget_sport);
+        int count = Math.min(counters.size(), MAX_COUNTERS);
+        int padding = width < 100 || height < 80 ? 1 : 6;
+        int paddingPx = Math.round(padding * context.getResources().getDisplayMetrics().density);
+        views.setViewPadding(R.id.widget_root, paddingPx, paddingPx, paddingPx, paddingPx);
+        boolean showDate = width >= 100 && height >= 80;
+        views.setViewVisibility(R.id.widget_date, showDate ? View.VISIBLE : View.GONE);
+        views.setTextViewText(R.id.widget_date,
+                context.getString(R.string.widget_since_date, startDate.format(DATE_FORMAT)));
+        float contentWidth = Math.max(1, width - 2 * padding);
+        float contentHeight = Math.max(1, height - 2 * padding - (showDate ? 16 : 0));
+        int columns = 1;
+        float bestFit = 0;
+        for (int candidate = 1; candidate <= count; candidate++) {
+            int rows = (count + candidate - 1) / candidate;
+            float fit = Math.min(contentWidth / candidate / 1.6f, contentHeight / rows);
+            if (fit > bestFit) {
+                columns = candidate;
+                bestFit = fit;
+            }
+        }
+
+        float rowHeight = contentHeight / ((count + columns - 1) / columns);
+        views.removeAllViews(R.id.widget_rows);
+        for (int first = 0; first < count; first += columns) {
+            RemoteViews row = new RemoteViews(pkg, R.layout.widget_row);
+            int length = Math.min(columns, count - first);
+            float cellWidth = contentWidth / length;
+            for (int i = first; i < first + length; i++) {
+                CounterConfig counter = counters.get(i);
+                long calculated = counter.initialValue + elapsedDays * counter.dailyIncrement;
+                String value = String.valueOf(Math.max(0, Math.min(Integer.MAX_VALUE, calculated)));
+                boolean showLabel = cellWidth >= 28 && rowHeight >= 23;
+                boolean showUnit = cellWidth >= 40 && counter.showUnit && !counter.unit.isEmpty();
+                float valueWidth = cellWidth * (showUnit ? 0.65f : 1f);
+                float size = Math.min(42f, Math.min(rowHeight * (showLabel ? 0.48f : 0.78f),
+                        valueWidth * 1.25f / value.length()));
+                RemoteViews cell = new RemoteViews(pkg, R.layout.widget_counter_cell);
+                cell.setTextViewText(R.id.counter_value, value);
+                cell.setTextViewTextSize(R.id.counter_value, TypedValue.COMPLEX_UNIT_DIP, size);
+                cell.setTextViewText(R.id.counter_label, counter.label);
+                cell.setTextViewTextSize(R.id.counter_label, TypedValue.COMPLEX_UNIT_DIP,
+                        Math.min(16f, rowHeight * 0.28f));
+                cell.setViewVisibility(R.id.counter_label, showLabel ? View.VISIBLE : View.GONE);
+                cell.setTextViewText(R.id.counter_unit, counter.unit);
+                cell.setTextViewTextSize(R.id.counter_unit, TypedValue.COMPLEX_UNIT_DIP,
+                        Math.min(16f, size * 0.55f));
+                cell.setViewVisibility(R.id.counter_unit, showUnit ? View.VISIBLE : View.GONE);
+                cell.setContentDescription(R.id.counter_cell, counter.label + " " + value
+                        + (counter.showUnit ? " " + counter.unit : ""));
+                row.addView(R.id.widget_row, cell);
+            }
+            views.addView(R.id.widget_rows, row);
+        }
+        views.setOnClickPendingIntent(R.id.widget_root, click);
+        return views;
     }
 
     public static List<CounterConfig> loadCounters(Context context, int appWidgetId) {

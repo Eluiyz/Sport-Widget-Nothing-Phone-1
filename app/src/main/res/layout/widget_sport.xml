@@ -19,34 +19,13 @@
         android:gravity="center" />
 
     <LinearLayout
+        android:id="@+id/widget_rows"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:orientation="vertical">
-
-        <LinearLayout
-            android:id="@+id/widget_row_1"
-            style="@style/WidgetRow">
-            <include
-                android:id="@+id/widget_counter_1"
-                layout="@layout/widget_counter_cell_1" />
-            <include
-                android:id="@+id/widget_counter_2"
-                layout="@layout/widget_counter_cell_2" />
-            <include
-                android:id="@+id/widget_counter_3"
-                layout="@layout/widget_counter_cell_3" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/widget_row_2"
-            style="@style/WidgetRow">
-            <include
-                android:id="@+id/widget_counter_4"
-                layout="@layout/widget_counter_cell_4" />
-            <include
-                android:id="@+id/widget_counter_5"
-                layout="@layout/widget_counter_cell_5" />
+        <LinearLayout style="@style/WidgetRow">
+            <include layout="@layout/widget_counter_cell" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>
