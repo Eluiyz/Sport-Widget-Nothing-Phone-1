@@ -1,5 +1,6 @@
 package com.eluiyz.sportwidget;
 
+import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
@@ -7,9 +8,11 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.widget.RemoteViews;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -32,6 +35,8 @@ public class SportWidgetProvider extends AppWidgetProvider {
     private static final String DEFAULT_PREFIX = "default_";
     private static final String COUNTER_COUNT = "counter_count";
     private static final String COUNTER_PREFIX = "counter_";
+    private static final String ACTION_MIDNIGHT_REFRESH =
+            "com.eluiyz.sportwidget.action.MIDNIGHT_REFRESH";
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.FRANCE);
     private static final int[] COUNTER_CONTAINER_IDS = {
@@ -74,8 +79,9 @@ public class SportWidgetProvider extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
+        scheduleMidnightRefresh(context);
         for (int appWidgetId : appWidgetIds) {
-            updateWidget(context, appWidgetId);
+            renderWidget(context, appWidgetId);
         }
     }
 
@@ -101,14 +107,25 @@ public class SportWidgetProvider extends AppWidgetProvider {
     }
 
     @Override
+    public void onDisabled(Context context) {
+        PendingIntent alarm = midnightRefreshIntent(context, PendingIntent.FLAG_NO_CREATE);
+        if (alarm != null) {
+            context.getSystemService(AlarmManager.class).cancel(alarm);
+            alarm.cancel();
+        }
+    }
+
+    @Override
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
         String action = intent.getAction();
-        if (action != null && (
-                action.equals(Intent.ACTION_BOOT_COMPLETED)
-                        || action.equals(Intent.ACTION_TIME_CHANGED)
-                        || action.equals(Intent.ACTION_TIMEZONE_CHANGED)
-                        || action.equals(Intent.ACTION_DATE_CHANGED))) {
+        if (ACTION_MIDNIGHT_REFRESH.equals(action)
+                || Intent.ACTION_BOOT_COMPLETED.equals(action)
+                || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)
+                || Intent.ACTION_TIME_CHANGED.equals(action)
+                || Intent.ACTION_TIMEZONE_CHANGED.equals(action)
+                || Intent.ACTION_DATE_CHANGED.equals(action)
+                || AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED.equals(action)) {
             updateAllWidgets(context);
         }
     }
@@ -117,12 +134,47 @@ public class SportWidgetProvider extends AppWidgetProvider {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         int[] ids = manager.getAppWidgetIds(
                 new ComponentName(context, SportWidgetProvider.class));
-        for (int id : ids) {
-            updateWidget(context, id);
+        if (ids.length > 0) {
+            scheduleMidnightRefresh(context);
+            for (int id : ids) {
+                renderWidget(context, id);
+            }
         }
     }
 
     public static void updateWidget(Context context, int appWidgetId) {
+        scheduleMidnightRefresh(context);
+        renderWidget(context, appWidgetId);
+    }
+
+    static boolean canScheduleExactRefresh(Context context) {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+                || context.getSystemService(AlarmManager.class).canScheduleExactAlarms();
+    }
+
+    private static void scheduleMidnightRefresh(Context context) {
+        ZoneId zone = ZoneId.systemDefault();
+        long nextMidnight = LocalDate.now(zone).plusDays(1)
+                .atStartOfDay(zone).toInstant().toEpochMilli();
+        AlarmManager alarms = context.getSystemService(AlarmManager.class);
+        PendingIntent alarm = midnightRefreshIntent(context, 0);
+        if (canScheduleExactRefresh(context)) {
+            try {
+                alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextMidnight, alarm);
+                return;
+            } catch (SecurityException ignored) {
+                // Exact alarm access may have changed since the permission check.
+            }
+        }
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextMidnight, alarm);
+    }
+
+    private static PendingIntent midnightRefreshIntent(Context context, int flags) {
+        Intent intent = new Intent(context, SportWidgetProvider.class).setAction(ACTION_MIDNIGHT_REFRESH);
+        return PendingIntent.getBroadcast(context, 0, intent, flags | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private static void renderWidget(Context context, int appWidgetId) {
         LocalDate startDate = loadLocalDate(context, appWidgetId);
         LocalDate today = LocalDate.now();
         long elapsedDays = Math.max(0, ChronoUnit.DAYS.between(startDate, today));
@@ -141,7 +193,8 @@ public class SportWidgetProvider extends AppWidgetProvider {
         float labelSize = Math.max(9f, Math.min(12f, rowHeight * 0.27f));
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_sport);
-        views.setTextViewText(R.id.widget_date, today.format(DATE_FORMAT));
+        views.setTextViewText(R.id.widget_date,
+                context.getString(R.string.widget_since_date, startDate.format(DATE_FORMAT)));
         views.setViewVisibility(R.id.widget_row_2,
                 hasSecondRow ? android.view.View.VISIBLE : android.view.View.GONE);
         for (int i = 0; i < MAX_COUNTERS; i++) {

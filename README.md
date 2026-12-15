@@ -54,6 +54,8 @@ Dans l'application ou en appuyant sur le widget :
 - appuie sur **+ Ajouter un compteur** pour créer d'autres objectifs (jusqu'à 5) ou sur **Supprimer** pour en retirer ;
 - appuie sur **Enregistrer mes compteurs**.
 
+Le widget affiche la date de départ et recalcule les valeurs chaque jour. Sur Android 12 ou version ultérieure, tu peux autoriser **la mise à jour à minuit pile** depuis l'écran de configuration. Sans cette autorisation, Android effectue la mise à jour à une heure approximative.
+
 La formule utilisée est :
 
 ```text

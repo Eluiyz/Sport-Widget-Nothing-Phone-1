@@ -4,7 +4,10 @@ import android.app.Activity;
 import android.app.DatePickerDialog;
 import android.appwidget.AppWidgetManager;
 import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
@@ -83,6 +86,18 @@ public class ConfigActivity extends Activity {
         });
 
         findViewById(R.id.button_save).setOnClickListener(v -> saveConfiguration());
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            findViewById(R.id.button_exact_refresh).setOnClickListener(v -> startActivity(new Intent(
+                    Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                    Uri.fromParts("package", getPackageName(), null))));
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        findViewById(R.id.button_exact_refresh).setVisibility(
+                SportWidgetProvider.canScheduleExactRefresh(this) ? View.GONE : View.VISIBLE);
     }
 
     private CounterEditor addCounterEditor(SportWidgetProvider.CounterConfig config) {

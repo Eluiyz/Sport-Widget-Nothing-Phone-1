@@ -23,6 +23,8 @@
     <string name="counter_initial_required">Entre une valeur entière égale ou supérieure à 0.</string>
     <string name="counter_increment_required">Entre un incrément entier égal ou supérieur à 0.</string>
     <string name="unit_required">Indique l’unité ou décoche son affichage.</string>
-    <string name="widget_default_date">Aujourd’hui</string>
+    <string name="widget_default_date">Depuis le 13/12/2026</string>
+    <string name="widget_since_date">Depuis le %1$s</string>
+    <string name="enable_exact_refresh">Autoriser la mise à jour à minuit pile</string>
     <string name="widget_default_value">0</string>
 </resources>

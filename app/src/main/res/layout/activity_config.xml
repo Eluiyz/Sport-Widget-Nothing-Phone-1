@@ -52,6 +52,14 @@
                 android:layout_marginTop="4dp"
                 android:text="@string/start_date_default"
                 android:textAllCaps="false" />
+
+            <Button
+                android:id="@+id/button_exact_refresh"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/enable_exact_refresh"
+                android:textAllCaps="false"
+                android:visibility="gone" />
         </LinearLayout>
 
         <LinearLayout
