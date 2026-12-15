@@ -32,7 +32,7 @@ Sur Linux ou macOS, lance `./gradlew assembleDebug`. L'APK est généré dans `a
 
 Le premier placement ouvre automatiquement l'écran de configuration.
 
-Le widget vise un format de 4 × 2 cases, extensible à 5 × 2 selon la grille du lanceur. Pour le redimensionner, maintiens-le appuyé sur l'écran d'accueil puis fais glisser ses poignées. Jusqu'à trois compteurs s'affichent sur la première rangée et les suivants sur la seconde. La taille du texte s'ajuste à l'espace disponible.
+Le widget peut être redimensionné de 1 × 1 à 5 × 5 cases selon la grille du lanceur. Pour le redimensionner, maintiens-le appuyé sur l'écran d'accueil puis fais glisser ses poignées. Jusqu'à trois compteurs s'affichent sur la première rangée et les suivants sur la seconde. La taille du texte s'ajuste à l'espace disponible et la date est masquée si le widget est trop petit.
 
 ## Paramétrer les compteurs
 

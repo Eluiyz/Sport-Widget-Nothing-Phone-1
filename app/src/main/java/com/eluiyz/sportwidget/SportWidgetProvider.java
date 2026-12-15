@@ -187,12 +187,30 @@ public class SportWidgetProvider extends AppWidgetProvider {
                 AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250);
         int widgetHeight = options.getInt(
                 AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 104);
-        float rowHeight = (widgetHeight - 28f) / (hasSecondRow ? 2 : 1);
-        float cellWidth = (widgetWidth - 20f) / Math.min(visibleCounters, COUNTERS_PER_ROW) - 4f;
-        float valueSize = Math.max(12f, Math.min(28f, Math.min(rowHeight * 0.52f, cellWidth * 0.35f)));
-        float labelSize = Math.max(9f, Math.min(12f, rowHeight * 0.27f));
+        int horizontalPadding = widgetWidth < 120 ? 4 : 10;
+        int verticalPadding = widgetHeight < 100 ? 2 : 6;
+        boolean showDate = widgetWidth >= 72 && widgetHeight >= 72;
+        float dateSize = widgetWidth < 120 || widgetHeight < 100 ? 8f : 11f;
+        float contentHeight = widgetHeight - verticalPadding * 2
+                - (showDate ? dateSize + 4f : 0f);
+        float rowHeight = contentHeight / (hasSecondRow ? 2 : 1);
+        float cellWidth = (widgetWidth - horizontalPadding * 2)
+                / Math.min(visibleCounters, COUNTERS_PER_ROW) - 4f;
+        float valueSize = Math.max(8f,
+                Math.min(28f, Math.min(rowHeight * 0.52f, cellWidth * 0.35f)));
+        float labelSize = Math.max(6f, Math.min(12f, rowHeight * 0.27f));
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_sport);
+        views.setViewPadding(
+                R.id.widget_root,
+                horizontalPadding,
+                verticalPadding,
+                horizontalPadding,
+                verticalPadding);
+        views.setTextViewTextSize(
+                R.id.widget_date, android.util.TypedValue.COMPLEX_UNIT_SP, dateSize);
+        views.setViewVisibility(
+                R.id.widget_date, showDate ? android.view.View.VISIBLE : android.view.View.GONE);
         views.setTextViewText(R.id.widget_date,
                 context.getString(R.string.widget_since_date, startDate.format(DATE_FORMAT)));
         views.setViewVisibility(R.id.widget_row_2,
@@ -232,7 +250,7 @@ public class SportWidgetProvider extends AppWidgetProvider {
         int value = (int) Math.max(0, Math.min(Integer.MAX_VALUE, calculated));
         String valueText = String.valueOf(value);
         float digitFitSize = cellWidth * 1.25f / valueText.length();
-        float counterValueSize = Math.max(10f, Math.min(valueSize, digitFitSize));
+        float counterValueSize = Math.max(7f, Math.min(valueSize, digitFitSize));
         views.setTextViewText(COUNTER_VALUE_IDS[index], valueText);
         views.setTextViewTextSize(
                 COUNTER_VALUE_IDS[index], android.util.TypedValue.COMPLEX_UNIT_SP, counterValueSize);
@@ -242,7 +260,7 @@ public class SportWidgetProvider extends AppWidgetProvider {
         views.setTextViewText(COUNTER_UNIT_IDS[index], counter.unit);
         views.setTextViewTextSize(
                 COUNTER_UNIT_IDS[index], android.util.TypedValue.COMPLEX_UNIT_SP,
-                Math.max(9f, counterValueSize * 0.55f));
+                Math.max(6f, counterValueSize * 0.55f));
         views.setViewVisibility(
                 COUNTER_UNIT_IDS[index], counter.showUnit && !counter.unit.isEmpty()
                         ? android.view.View.VISIBLE : android.view.View.GONE);
