@@ -1,18 +1,8 @@
 # Sport Widget - Nothing Phone 1
 
-Widget Android natif pour suivre quotidiennement trois objectifs personnels :
+Widget Android natif permettant de créer et suivre jusqu'à cinq compteurs personnalisés. Choisis leur nom, leur valeur initiale, leur incrément quotidien et, si tu le souhaites, une unité. Chaque widget peut avoir sa propre configuration.
 
-- nombre de pompes ;
-- durée du gainage 1 ;
-- durée du gainage 2.
-
-Chaque compteur commence avec une valeur configurable au jour de départ, puis augmente chaque jour selon l'incrément configuré. Par exemple, avec le **1er décembre 2026**, une valeur initiale de 1 pompe et un incrément de 1 :
-
-- le 1er décembre : 1 pompe ;
-- le 13 décembre : 13 pompes ;
-- le 14 décembre : 14 pompes.
-
-Un gainage initialement à 3 secondes avec un incrément de 3 atteindra 39 secondes le 13 décembre. Un gainage initialement à 5 secondes avec un incrément de 5 atteindra 65 secondes le même jour.
+À partir de la date de départ choisie, la valeur de chaque compteur évolue automatiquement selon l'incrément défini.
 
 ## Compiler sans Android Studio
 
@@ -42,7 +32,7 @@ Sur Linux ou macOS, lance `./gradlew assembleDebug`. L'APK est généré dans `a
 
 Le premier placement ouvre automatiquement l'écran de configuration.
 
-Le widget vise un format de 4 × 2 cases, extensible à 5 × 2 selon la grille du lanceur. Pour le redimensionner, maintiens-le appuyé sur l'écran d'accueil puis fais glisser ses poignées. Les trois premiers compteurs s'affichent sur la première rangée et les deux suivants sur la seconde. La taille du texte s'ajuste à l'espace disponible.
+Le widget vise un format de 4 × 2 cases, extensible à 5 × 2 selon la grille du lanceur. Pour le redimensionner, maintiens-le appuyé sur l'écran d'accueil puis fais glisser ses poignées. Jusqu'à trois compteurs s'affichent sur la première rangée et les suivants sur la seconde. La taille du texte s'ajuste à l'espace disponible.
 
 ## Paramétrer les compteurs
 
