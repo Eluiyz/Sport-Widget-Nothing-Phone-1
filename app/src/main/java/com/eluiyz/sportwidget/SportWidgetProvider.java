@@ -160,8 +160,7 @@ public class SportWidgetProvider extends AppWidgetProvider {
 
     private static void renderWidget(Context context, int appWidgetId) {
         LocalDate startDate = loadLocalDate(context, appWidgetId);
-        LocalDate today = LocalDate.now();
-        long elapsedDays = Math.max(0, ChronoUnit.DAYS.between(startDate, today));
+        long elapsedDays = elapsedDaysSince(startDate);
         List<CounterConfig> counters = loadCounters(context, appWidgetId);
         Intent configIntent = new Intent(context, ConfigActivity.class);
         configIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
@@ -194,6 +193,16 @@ public class SportWidgetProvider extends AppWidgetProvider {
         RemoteViews landscape = buildLayout(context, maxWidth, minHeight, counters, elapsedDays,
                 startDate, pendingIntent);
         manager.updateAppWidget(appWidgetId, new RemoteViews(landscape, portrait));
+    }
+
+    static RemoteViews buildPreview(Context context, float width, float height,
+            List<CounterConfig> counters, LocalDate startDate) {
+        return buildLayout(context, width, height, counters, elapsedDaysSince(startDate),
+                startDate, null);
+    }
+
+    private static long elapsedDaysSince(LocalDate startDate) {
+        return Math.max(0, ChronoUnit.DAYS.between(startDate, LocalDate.now()));
     }
 
     private static RemoteViews buildLayout(Context context, float width, float height,
@@ -253,7 +262,9 @@ public class SportWidgetProvider extends AppWidgetProvider {
             }
             views.addView(R.id.widget_rows, row);
         }
-        views.setOnClickPendingIntent(R.id.widget_root, click);
+        if (click != null) {
+            views.setOnClickPendingIntent(R.id.widget_root, click);
+        }
         return views;
     }
 

@@ -1,64 +1,93 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/config_scroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F4F4F6"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:descendantFocusability="beforeDescendants"
+        android:focusableInTouchMode="true"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingHorizontal="22dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="24dp">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:drawableStart="@drawable/config_logo"
+            android:drawablePadding="10dp"
+            android:fontFamily="monospace"
+            android:gravity="center_vertical"
+            android:letterSpacing="0.08"
+            android:text="@string/app_name"
+            android:textAllCaps="true"
+            android:textColor="@color/config_muted"
+            android:textSize="12sp" />
+
+        <TextView
+            style="@style/ConfigHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="24dp"
+            android:accessibilityHeading="true"
+            android:letterSpacing="-0.045"
             android:text="@string/config_title"
-            android:textColor="#171717"
-            android:textSize="26sp"
-            android:textStyle="bold" />
+            android:textSize="40sp"
+            tools:targetApi="28" />
 
         <TextView
+            style="@style/ConfigHeading"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="20dp"
-            android:text="@string/config_subtitle"
-            android:textColor="#666666"
-            android:textSize="14sp" />
+            android:layout_marginBottom="10dp"
+            android:accessibilityHeading="true"
+            android:text="@string/widget_preview"
+            tools:targetApi="28" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/config_preview_background"
+            android:padding="16dp">
+
+            <FrameLayout
+                android:id="@+id/widget_preview"
+                android:layout_width="match_parent"
+                android:layout_height="144dp"
+                android:layout_gravity="center" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="20dp"
+            android:layout_marginBottom="24dp"
             android:background="@drawable/config_card_background"
-            android:elevation="2dp"
             android:orientation="vertical"
             android:padding="16dp">
 
             <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/start_date"
-                android:textColor="#171717"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                style="@style/ConfigFieldLabel"
+                android:labelFor="@id/button_start_date"
+                android:text="@string/start_date" />
 
             <Button
                 android:id="@+id/button_start_date"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/start_date_default"
-                android:textAllCaps="false" />
+                style="@style/ConfigButton"
+                android:fontFamily="monospace"
+                android:text="@string/start_date_default" />
 
             <Button
                 android:id="@+id/button_exact_refresh"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                style="@style/ConfigButton"
+                android:layout_marginTop="8dp"
                 android:text="@string/enable_exact_refresh"
-                android:textAllCaps="false"
                 android:visibility="gone" />
         </LinearLayout>
 
@@ -69,19 +98,20 @@
             android:orientation="horizontal">
 
             <TextView
+                style="@style/ConfigHeading"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:accessibilityHeading="true"
                 android:text="@string/your_counters"
-                android:textColor="#171717"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                tools:targetApi="28" />
 
             <TextView
                 android:id="@+id/counter_count"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="#666666"
+                android:fontFamily="monospace"
+                android:textColor="@color/config_muted"
                 android:textSize="13sp" />
         </LinearLayout>
 
@@ -89,24 +119,21 @@
             android:id="@+id/counter_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="12dp"
             android:orientation="vertical" />
 
         <Button
             android:id="@+id/button_add_counter"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:text="@string/add_counter"
-            android:textAllCaps="false" />
+            style="@style/ConfigButton"
+            android:text="@string/add_counter" />
 
         <Button
             android:id="@+id/button_save"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="24dp"
+            style="@style/ConfigButton"
+            android:layout_marginTop="14dp"
+            android:minHeight="54dp"
+            android:background="@drawable/config_save_background"
             android:text="@string/save"
-            android:textAllCaps="false" />
+            android:textColor="@color/config_canvas" />
     </LinearLayout>
 </ScrollView>

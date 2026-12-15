@@ -2,13 +2,14 @@
 <resources>
     <string name="app_name">Compteur sport</string>
     <string name="config_title">Mes compteurs</string>
-    <string name="config_subtitle">Choisis un nom, une progression et une unité pour chaque objectif.</string>
+    <string name="widget_preview">Aperçu du widget</string>
     <string name="start_date">Date de départ</string>
     <string name="start_date_default">13/12/2026</string>
     <string name="your_counters">Mes objectifs</string>
     <string name="counter_number">Compteur %1$d</string>
     <string name="counter_count_format">%1$d / %2$d</string>
-    <string name="counter_name_hint">Nom affiché (ex. Pompes)</string>
+    <string name="counter_name">Nom affiché</string>
+    <string name="counter_name_hint">Ex. Pompes</string>
     <string name="counter_initial_hint">Valeur au départ</string>
     <string name="counter_increment_hint">Ajout / jour</string>
     <string name="show_unit">Afficher une unité</string>
